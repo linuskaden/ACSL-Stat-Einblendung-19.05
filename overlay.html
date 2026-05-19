@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>ACSL Overlay</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:transparent;font-family:'Barlow Condensed',sans-serif}
+
+#lt{
+  position:absolute;bottom:55px;left:0;width:1720px;height:315px;
+  opacity:0;transform:translateX(-140px);
+  transition:.5s cubic-bezier(.22,1,.36,1);
+}
+#lt.visible{opacity:1;transform:translateX(0)}
+
+.banner{
+  position:absolute;inset:0;
+  background:rgba(8,8,8,.95);
+  clip-path:polygon(0 0,100% 0,95% 100%,0 100%);
+  box-shadow:0 0 60px rgba(0,0,0,.7);
+}
+
+/* Left color stripe */
+.stripe{
+  position:absolute;left:0;top:0;width:10px;height:100%;
+  background:var(--primary,#04a550);
+}
+
+/* Logo box */
+.logoBox{
+  position:absolute;left:10px;top:0;width:315px;height:315px;
+  background:var(--primary,#04a550);
+  display:flex;align-items:center;justify-content:center;
+  clip-path:polygon(0 0,85% 0,100% 100%,0 100%);
+}
+.logoBox img{
+  max-width:230px;max-height:230px;object-fit:contain;
+  filter:drop-shadow(0 8px 16px rgba(0,0,0,.5));
+}
+
+/* Player info */
+.info{position:absolute;left:370px;top:36px}
+
+.num{
+  font-family:Anton;font-size:110px;line-height:.85;
+  color:var(--number,var(--primary,#04a550));
+  text-shadow:3px 3px 0 rgba(0,0,0,.4);
+}
+.name{
+  font-family:Anton;font-size:96px;color:white;
+  text-transform:uppercase;letter-spacing:2px;line-height:1;
+  max-width:840px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:4px 4px 0 rgba(0,0,0,.5);
+}
+.pos-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  margin-top:12px;
+  background:var(--primary,#04a550);
+  padding:7px 24px 7px 16px;
+  clip-path:polygon(0 0,100% 0,92% 100%,0 100%);
+}
+.pos-tag span{color:#fff;font-size:28px;font-weight:900;letter-spacing:4px;text-transform:uppercase}
+
+/* Stats */
+.stats{
+  position:absolute;right:200px;bottom:40px;
+  display:flex;gap:0;align-items:flex-end;
+}
+.stat{
+  text-align:center;min-width:130px;padding:0 28px;
+  border-left:2px solid rgba(255,255,255,.1);
+}
+.stat:first-child{border-left:none}
+.val{
+  font-family:Anton;color:#fff;font-size:76px;line-height:1;
+  white-space:nowrap;
+}
+.lbl{
+  color:var(--label,var(--primary,#04a550));
+  font-weight:900;font-size:17px;letter-spacing:3px;
+  text-transform:uppercase;margin-top:8px;
+}
+
+/* Bottom accent bar */
+.accent{
+  position:absolute;bottom:0;left:0;width:100%;height:6px;
+  background:linear-gradient(90deg,var(--primary),var(--secondary,#FFC200),transparent 80%);
+}
+
+/* Team name watermark */
+.team-wm{
+  position:absolute;right:220px;top:24px;
+  font-family:Anton;font-size:18px;letter-spacing:4px;text-transform:uppercase;
+  color:rgba(255,255,255,.18);
+}
+</style>
+</head>
+<body>
+<div id="lt">
+  <div class="banner"></div>
+  <div class="stripe"></div>
+  <div class="logoBox"><img id="logo" src="logos/meduni_serpents.png" alt=""></div>
+  <div class="info">
+    <div class="num" id="number">7</div>
+    <div class="name" id="name">SPIELER</div>
+    <div class="pos-tag"><span id="position">QUARTERBACK</span></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="val" id="s1v">--</div><div class="lbl" id="s1l">--</div></div>
+    <div class="stat"><div class="val" id="s2v">--</div><div class="lbl" id="s2l">--</div></div>
+    <div class="stat"><div class="val" id="s3v">--</div><div class="lbl" id="s3l">--</div></div>
+    <div class="stat" id="stat4"><div class="val" id="s4v">--</div><div class="lbl" id="s4l">--</div></div>
+  </div>
+  <div class="team-wm" id="team-wm"></div>
+  <div class="accent"></div>
+</div>
+
+<script>
+const lt = document.getElementById('lt');
+function set(id, v){ const el = document.getElementById(id); if(el) el.textContent = v || '--'; }
+window.addEventListener('message', e => {
+  const d = e.data;
+  if(!d || !d.type) return;
+  if(d.type === 'player'){
+    document.documentElement.style.setProperty('--primary', d.primary || '#04a550');
+    document.documentElement.style.setProperty('--secondary', d.secondary || '#FFC200');
+    document.documentElement.style.setProperty('--number', d.numberColor || d.primary || '#04a550');
+    document.documentElement.style.setProperty('--label', d.labelColor || d.primary || '#04a550');
+    const logo = document.getElementById('logo');
+    logo.src = (d.logo || 'logos/meduni_serpents.png') + '?v=' + Date.now();
+    set('number', d.number);
+    set('name', d.name);
+    set('position', d.position);
+    set('s1v', d.s1v); set('s1l', d.s1l);
+    set('s2v', d.s2v); set('s2l', d.s2l);
+    set('s3v', d.s3v); set('s3l', d.s3l);
+    set('s4v', d.s4v); set('s4l', d.s4l);
+    set('team-wm', d.team || '');
+    document.getElementById('stat4').style.display = d.s4l ? 'flex' : 'none';
+  }
+  if(d.type === 'intro') lt.className = 'visible';
+  if(d.type === 'outro') lt.className = '';
+});
+</script>
+</body>
+</html>
